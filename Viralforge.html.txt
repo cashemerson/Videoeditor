@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ViralForge AI - Social Media Video Factory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+            margin: 0;
+            min-height: 100vh;
+        }
+        h1, h2, h3, .brand {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .processing-ring {
+            border: 3px solid transparent;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .video-container {
+            position: relative;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .range-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+            width: 100%;
+        }
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #667eea;
+            border-radius: 50%;
+            cursor: pointer;
+            margin-top: -6px;
+        }
+        .range-slider::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+        }
+        .template-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        .template-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+        }
+        .template-card.selected {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.5);
+        }
+        .trend-badge {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        .phone-preview {
+            aspect-ratio: 9/16;
+            max-height: 600px;
+            margin: 0 auto;
+            border-radius: 30px;
+            border: 8px solid #1a1a1a;
+            position: relative;
+            overflow: hidden;
+            background: #000;
+        }
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 25px;
+            background: #1a1a1a;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            z-index: 10;
+        }
+        .caption-text {
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            font-weight: 700;
+            -webkit-text-stroke: 1px black;
+        }
+        .auto-edit-progress {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            background-size: 200% 100%;
+            animation: gradient-shift 2s ease infinite;
+        }
+        @keyframes gradient-shift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .platform-badge {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .platform-badge:hover {
+            transform: scale(1.05);
+        }
+        .platform-badge.selected {
+            box-shadow: 0 0 20px currentColor;
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.2);
+        }
+        .batch-item {
+            transition: all 0.3s;
+        }
+        .batch-item:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        .batch-item.processing {
+            border-left: 3px solid #667eea;
+        }
+        .batch-item.complete {
+            border-left: 3px solid #10b981;
+        }
+        .hidden {
+            display: none !important;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(102, 126, 234, 0.5);
+            border-radius: 4px;
+        }
+        .drop-zone-active {
+            border-color: #667eea !important;
+            background: rgba(102, 126, 234, 0.1) !important;
+        }
+        .chat-message {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-black to-gray-900 min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-panel border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+                    <i class="fas fa-fire text-white text-lg"></i>
+                </div>
+                <span class="brand text-2xl font-bold tracking-tight">Viral<span class="gradient-text">Forge</span> <span class="text-xs font-normal text-gray-400 ml-2">AI Studio</span></span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div id="processingIndicator" class="hidden px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-400 text-xs font-medium">
+                    <i class="fas fa-robot mr-1"></i> AI Working
+                </div>
+                <button onclick="showShortcuts()" class="text-gray-400 hover:text-white transition">
+                    <i class="fas fa-keyboard text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div id="shortcutsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-6">
+        <div class="glass-panel rounded-2xl p-6 max-w-md w-full">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">Keyboard Shortcuts</h3>
+                <button onclick="hideShortcuts()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="space-y-2 text-sm">
+                <div class="flex justify-between py-2 border-b border-white/10"><span>Space</span><span class="text-gray-400">Play/Pause</span></div>
+                <div class="flex justify-between py-2 border-b border-white/10"><span>← / →</span><span class="text-gray-400">Seek 5s</span></div>
+                <div class="flex justify-between py-2 border-b border-white/10"><span>1-8</span><span class="text-gray-400">Select Template</span></div>
+                <div class="flex justify-between py-2"><span>Enter</span><span class="text-gray-400">Generate Video</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="pt-24 pb-12 px-6 max-w-[1600px] mx-auto">
+        
+        <!-- SECTION 1: Upload & Batch -->
+        <div id="uploadSection" class="min-h-[70vh] flex flex-col items-center justify-center">
+            <div class="text-center mb-12">
+                <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                    Turn Raw Footage Into<br>
+                    <span class="gradient-text">Viral Content</span>
+                </h1>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto mb-8">
+                    Drop multiple videos. AI analyzes, cuts viral moments, applies trending styles, and exports platform-optimized content automatically.
+                </p>
+            </div>
+
+            <div class="w-full max-w-5xl">
+                <!-- Batch Upload Zone -->
+                <div id="dropZone" class="h-64 rounded-3xl border-2 border-dashed border-white/20 hover:border-indigo-500/50 hover:bg-white/5 transition-all cursor-pointer flex flex-col items-center justify-center gap-4 group relative overflow-hidden mb-6">
+                    <input type="file" id="fileInput" class="hidden" accept="video/*" multiple>
+                    
+                    <div class="absolute inset-0 bg-gradient-to-br from-indigo-500/0 to-purple-500/0 group-hover:from-indigo-500/5 group-hover:to-purple-500/5 transition-all"></div>
+                    
+                    <div class="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center group-hover:scale-110 transition-transform relative z-10">
+                        <i class="fas fa-layer-group text-3xl text-indigo-400"></i>
+                    </div>
+                    <div class="text-center relative z-10 pointer-events-none">
+                        <p class="text-xl font-medium mb-2">Drop multiple videos here</p>
+                        <p class="text-sm text-gray-500">or click to browse • Max 10 files • 500MB each</p>
+                    </div>
+                </div>
+
+                <!-- Batch Queue -->
+                <div id="batchQueue" class="hidden glass-panel rounded-2xl p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-semibold flex items-center gap-2">
+                            <i class="fas fa-list text-indigo-400"></i> Upload Queue
+                            <span class="text-xs bg-indigo-500/20 text-indigo-400 px-2 py-0.5 rounded-full" id="queueCount">0</span>
+                        </h3>
+                        <button onclick="clearQueue()" class="text-xs text-red-400 hover:text-red-300 px-3 py-1 rounded hover:bg-red-500/10 transition">Clear All</button>
+                    </div>
+                    <div id="queueList" class="space-y-2 max-h-48 overflow-y-auto">
+                        <!-- Queue items -->
+                    </div>
+                    <button onclick="startBatchAnalysis()" id="analyzeBtn" class="w-full mt-4 py-3 bg-indigo-600 hover:bg-indigo-700 rounded-xl font-semibold transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i class="fas fa-magic"></i> Analyze All Videos
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 2: Template Selection -->
+        <div id="templateSection" class="hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold mb-2">Choose Your Viral Style</h2>
+                <p class="text-gray-400">AI detected <span id="totalClipsFound" class="text-indigo-400 font-bold">0</span> viral moments across your videos</p>
+            </div>
+
+            <!-- Style Categories -->
+            <div class="flex justify-center gap-4 mb-8 flex-wrap">
+                <button onclick="filterTemplates('all')" class="filter-btn px-4 py-2 rounded-full bg-indigo-600 text-sm font-medium transition hover:scale-105" data-filter="all">All Styles</button>
+                <button onclick="filterTemplates('trending')" class="filter-btn px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-sm font-medium transition" data-filter="trending">🔥 Trending</button>
+                <button onclick="filterTemplates('quick')" class="filter-btn px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-sm font-medium transition" data-filter="quick">⚡ Quick Cuts</button>
+                <button onclick="filterTemplates('cinematic')" class="filter-btn px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-sm font-medium transition" data-filter="cinematic">🎬 Cinematic</button>
+                <button onclick="filterTemplates('funny')" class="filter-btn px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-sm font-medium transition" data-filter="funny">😂 Comedy</button>
+            </div>
+
+            <!-- Templates Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" id="templatesGrid">
+                <!-- Templates generated by JS -->
+            </div>
+
+            <div class="flex justify-center">
+                <button onclick="proceedToEditor()" id="proceedBtn" class="px-8 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-2xl font-bold text-lg transition transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2" disabled>
+                    Select a Template to Continue <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- SECTION 3: Auto-Edit Studio -->
+        <div id="autoEditSection" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Left: Settings -->
+                <div class="space-y-6">
+                    <div class="glass-panel rounded-2xl p-6">
+                        <h3 class="font-bold text-xl mb-4 flex items-center gap-2">
+                            <i class="fas fa-sliders-h text-indigo-400"></i> AI Edit Settings
+                        </h3>
+                        
+                        <!-- Platform Selection -->
+                        <div class="mb-6">
+                            <label class="text-sm text-gray-400 block mb-3">Optimize For</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button onclick="selectPlatform('tiktok')" class="platform-badge p-3 rounded-xl bg-black/40 border border-white/10 flex items-center gap-3 selected" data-platform="tiktok">
+                                    <i class="fab fa-tiktok text-xl"></i>
+                                    <div class="text-left">
+                                        <div class="font-semibold text-sm">TikTok</div>
+                                        <div class="text-xs text-gray-500">9:16 • 15-60s</div>
+                                    </div>
+                                </button>
+                                <button onclick="selectPlatform('instagram')" class="platform-badge p-3 rounded-xl bg-black/40 border border-white/10 flex items-center gap-3" data-platform="instagram">
+                                    <i class="fab fa-instagram text-xl text-pink-500"></i>
+                                    <div class="text-left">
+                                        <div class="font-semibold text-sm">Reels</div>
+                                        <div class="text-xs text-gray-500">9:16 • 15-90s</div>
+                                    </div>
+                                </button>
+                                <button onclick="selectPlatform('youtube')" class="platform-badge p-3 rounded-xl bg-black/40 border border-white/10 flex items-center gap-3" data-platform="youtube">
+                                    <i class="fab fa-youtube text-xl text-red-500"></i>
+                                    <div class="text-left">
+                                        <div class="font-semibold text-sm">Shorts</div>
+                                        <div class="text-xs text-gray-500">9:16 • 15-60s</div>
+                                    </div>
+                                </button>
+                                <button onclick="selectPlatform('twitter')" class="platform-badge p-3 rounded-xl bg-black/40 border border-white/10 flex items-center gap-3" data-platform="twitter">
+                                    <i class="fab fa-twitter text-xl text-blue-400"></i>
+                                    <div class="text-left">
+                                        <div class="font-semibold text-sm">X/Twitter</div>
+                                        <div class="text-xs text-gray-500">16:9 • 2:20 max</div>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- AI Options -->
+                        <div class="space-y-4">
+                            <label class="flex items-center justify-between p-3 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-closed-captioning text-blue-400"></i>
+                                    <div>
+                                        <div class="font-medium text-sm">Auto Captions</div>
+                                        <div class="text-xs text-gray-500">Animated word-by-word</div>
+                                    </div>
+                                </div>
+                                <input type="checkbox" id="autoCaptions" checked class="w-5 h-5 rounded bg-white/10 border-white/20 text-indigo-600 focus:ring-indigo-500">
+                            </label>
+                            
+                            <label class="flex items-center justify-between p-3 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-music text-pink-400"></i>
+                                    <div>
+                                        <div class="font-medium text-sm">Trending Audio</div>
+                                        <div class="text-xs text-gray-500">AI-matched background music</div>
+                                    </div>
+                                </div>
+                                <input type="checkbox" id="trendingAudio" checked class="w-5 h-5 rounded bg-white/10 border-white/20 text-indigo-600 focus:ring-indigo-500">
+                            </label>
+
+                            <label class="flex items-center justify-between p-3 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-bolt text-yellow-400"></i>
+                                    <div>
+                                        <div class="font-medium text-sm">Zoom Effects</div>
+                                        <div class="text-xs text-gray-500">Auto-zoom on key moments</div>
+                                    </div>
+                                </div>
+                                <input type="checkbox" id="zoomEffects" checked class="w-5 h-5 rounded bg-white/10 border-white/20 text-indigo-600 focus:ring-indigo-500">
+                            </label>
+
+                            <label class="flex items-center justify-between p-3 bg-white/5 rounded-lg cursor-pointer hover:bg-white/10 transition">
+                                <div class="flex items-center gap-3">
+                                    <i class="fas fa-magic text-purple-400"></i>
+                                    <div>
+                                        <div class="font-medium text-sm">Smart Transitions</div>
+                                        <div class="text-xs text-gray-500">AI-selected transitions</div>
+                                    </div>
+                                </div>
+                                <input type="checkbox" id="smartTransitions" checked class="w-5 h-5 rounded bg-white/10 border-white/20 text-indigo-600 focus:ring-indigo-500">
+                            </label>
+                        </div>
+
+                        <!-- Length Control -->
+                        <div class="mt-6">
+                            <label class="text-sm text-gray-400 block mb-2">Target Length</label>
+                            <input type="range" id="targetLength" min="15" max="60" value="30" class="range-slider w-full" oninput="updateLengthLabel(this.value)">
+                            <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                <span>15s</span>
+                                <span id="lengthLabel" class="text-indigo-400 font-bold">30 seconds</span>
+                                <span>60s</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="startAutoEdit()" class="w-full py-4 bg-gradient-to-r from-pink-600 to-orange-600 hover:from-pink-700 hover:to-orange-700 rounded-2xl font-bold text-lg transition transform hover:scale-105 flex items-center justify-center gap-2">
+                        <i class="fas fa-sparkles"></i> Generate Viral Video
+                    </button>
+                </div>
+
+                <!-- Center: Preview -->
+                <div class="lg:col-span-1">
+                    <div class="sticky top-24">
+                        <div class="text-center mb-4">
+                            <h3 class="font-semibold">Live Preview</h3>
+                            <p class="text-xs text-gray-500">9:16 Vertical Format</p>
+                        </div>
+                        
+                        <div class="phone-preview" id="phonePreview">
+                            <div class="phone-notch"></div>
+                            <video id="previewVideo" class="w-full h-full object-cover" loop muted playsinline>
+                                Your browser does not support video.
+                            </video>
+                            
+                            <!-- Overlay Effects Preview -->
+                            <div class="absolute inset-0 pointer-events-none">
+                                <div class="absolute top-16 left-4 right-4">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <div class="w-8 h-8 rounded-full bg-gradient-to-r from-pink-500 to-orange-400"></div>
+                                        <div class="text-sm font-bold shadow-black drop-shadow-lg">Your Channel</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="absolute bottom-20 left-4 right-16 space-y-2">
+                                    <div class="caption-text text-white text-lg leading-tight">
+                                        This is how your <span class="text-yellow-400">auto-generated</span> captions will look! 🔥
+                                    </div>
+                                    <div class="flex items-center gap-2 text-sm">
+                                        <i class="fas fa-music"></i>
+                                        <span class="truncate">Original Sound - Trending Audio</span>
+                                    </div>
+                                </div>
+
+                                <div class="absolute right-2 bottom-32 space-y-4 text-center">
+                                    <div class="flex flex-col items-center gap-1">
+                                        <div class="w-10 h-10 rounded-full bg-black/30 backdrop-blur flex items-center justify-center">
+                                            <i class="fas fa-heart text-2xl"></i>
+                                        </div>
+                                        <span class="text-xs font-bold">42K</span>
+                                    </div>
+                                    <div class="flex flex-col items-center gap-1">
+                                        <div class="w-10 h-10 rounded-full bg-black/30 backdrop-blur flex items-center justify-center">
+                                            <i class="fas fa-comment text-xl"></i>
+                                        </div>
+                                        <span class="text-xs font-bold">1.2K</span>
+                                    </div>
+                                    <div class="flex flex-col items-center gap-1">
+                                        <div class="w-10 h-10 rounded-full bg-black/30 backdrop-blur flex items-center justify-center">
+                                            <i class="fas fa-share text-xl"></i>
+                                        </div>
+                                        <span class="text-xs font-bold">Share</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 flex justify-center gap-2">
+                            <button onclick="togglePreviewPlay()" class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm transition">
+                                <i class="fas fa-play mr-1"></i> Play
+                            </button>
+                            <button onclick="refreshPreview()" class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm transition">
+                                <i class="fas fa-sync mr-1"></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: AI Insights -->
+                <div class="space-y-6">
+                    <div class="glass-panel rounded-2xl p-6">
+                        <h3 class="font-bold text-xl mb-4 flex items-center gap-2">
+                            <i class="fas fa-brain text-purple-400"></i> AI Analysis
+                        </h3>
+                        
+                        <div class="flex items-center gap-4 mb-6">
+                            <div class="relative w-20 h-20">
+                                <svg class="w-full h-full transform -rotate-90">
+                                    <circle cx="40" cy="40" r="36" stroke="#374151" stroke-width="8" fill="none"/>
+                                    <circle cx="40" cy="40" r="36" stroke="#10b981" stroke-width="8" fill="none" stroke-dasharray="226" stroke-dashoffset="45" class="transition-all duration-1000"/>
+                                </svg>
+                                <div class="absolute inset-0 flex items-center justify-center font-bold text-xl">85</div>
+                            </div>
+                            <div>
+                                <div class="font-semibold">Viral Potential</div>
+                                <div class="text-sm text-gray-400">High engagement predicted</div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 mb-6">
+                            <div class="text-sm font-medium text-gray-400 mb-2">Key Moments Detected</div>
+                            <div id="momentsList" class="space-y-2 max-h-48 overflow-y-auto">
+                                <!-- Moments injected here -->
+                            </div>
+                        </div>
+
+                        <div class="bg-indigo-500/10 border border-indigo-500/30 rounded-xl p-4">
+                            <div class="flex items-start gap-3">
+                                <i class="fas fa-lightbulb text-yellow-400 mt-1"></i>
+                                <div>
+                                    <div class="font-medium text-sm mb-1">AI Suggestion</div>
+                                    <div class="text-xs text-gray-400">Add a hook in the first 3 seconds. Current best clip has 92% retention potential.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-6">
+                        <h3 class="font-semibold mb-3">Trending Elements</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 rounded-full bg-white/10 text-xs">#viral</span>
+                            <span class="px-3 py-1 rounded-full bg-white/10 text-xs">#fyp</span>
+                            <span class="px-3 py-1 rounded-full bg-white/10 text-xs">#trending</span>
+                            <span class="px-3 py-1 rounded-full bg-white/10 text-xs">#foryou</span>
+                            <button class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-400 text-xs hover:bg-indigo-500/30 transition">+ Add Hashtags</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 4: Processing/Rendering -->
+        <div id="renderingSection" class="hidden min-h-[70vh] flex flex-col items-center justify-center">
+            <div class="w-full max-w-2xl text-center px-4">
+                <div class="relative w-32 h-32 mx-auto mb-8">
+                    <div class="absolute inset-0 rounded-full border-4 border-white/10"></div>
+                    <div class="absolute inset-0 rounded-full border-4 border-indigo-500 border-t-transparent processing-ring"></div>
+                    <div class="absolute inset-4 rounded-full bg-gradient-to-br from-indigo-500/20 to-purple-600/20 flex items-center justify-center">
+                        <i class="fas fa-film text-3xl text-indigo-400"></i>
+                    </div>
+                </div>
+                
+                <h2 class="text-3xl font-bold mb-2">Creating Your Viral Video</h2>
+                <p class="text-gray-400 mb-8" id="renderStatus">AI is selecting the best clips...</p>
+                
+                <div class="space-y-4">
+                    <div class="flex justify-between text-sm text-gray-400">
+                        <span id="renderTask">Analyzing engagement patterns...</span>
+                        <span id="renderPercent">0%</span>
+                    </div>
+                    <div class="h-4 bg-white/10 rounded-full overflow-hidden">
+                        <div id="renderProgress" class="h-full auto-edit-progress rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-4 mt-8">
+                        <div class="glass-panel rounded-xl p-4">
+                            <div class="text-2xl font-bold text-indigo-400" id="renderClips">0</div>
+                            <div class="text-xs text-gray-500">Clips Selected</div>
+                        </div>
+                        <div class="glass-panel rounded-xl p-4">
+                            <div class="text-2xl font-bold text-pink-400" id="renderEffects">0</div>
+                            <div class="text-xs text-gray-500">Effects Applied</div>
+                        </div>
+                        <div class="glass-panel rounded-xl p-4">
+                            <div class="text-2xl font-bold text-yellow-400" id="renderTime">0s</div>
+                            <div class="text-xs text-gray-500">Final Duration</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 glass-panel rounded-2xl p-4 text-left">
+                    <div class="text-xs text-gray-500 mb-2">Processing Queue:</div>
+                    <div id="processingQueue" class="space-y-2 text-sm max-h-40 overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 5: Final Result -->
+        <div id="resultSection" class="hidden">
+            <div class="max-w-4xl mx-auto text-center px-4">
+                <div class="mb-8">
+                    <div class="w-20 h-20 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-check text-3xl text-green-400"></i>
+                    </div>
+                    <h2 class="text-4xl font-bold mb-2">Your Video is Ready!</h2>
+                    <p class="text-gray-400">AI optimized for maximum engagement</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <div class="phone-preview mx-auto" style="max-height: 500px;">
+                        <div class="phone-notch"></div>
+                        <video id="finalVideo" class="w-full h-full object-cover" controls playsinline>
+                            Your browser does not support video.
+                        </video>
+                    </div>
+                    
+                    <div class="text-left space-y-6">
+                        <div class="glass-panel rounded-2xl p-6">
+                            <h3 class="font-bold text-xl mb-4">Video Stats</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Duration</span>
+                                    <span class="font-mono" id="finalDuration">00:32</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Resolution</span>
+                                    <span class="font-mono">1080x1920 (9:16)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Clips Used</span>
+                                    <span class="font-mono" id="finalClipsUsed">5</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Effects</span>
+                                    <span class="font-mono" id="finalEffects">12</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">Viral Score</span>
+                                    <span class="text-green-400 font-bold">94/100</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <button onclick="downloadVideo()" class="w-full py-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 rounded-xl font-bold text-lg transition transform hover:scale-105 flex items-center justify-center gap-2">
+                                <i class="fas fa-download"></i> Download Video
+                            </button>
+                            
+                            <div class="grid grid-cols-2 gap-3">
+                                <button onclick="createAnother()" class="py-3 bg-white/10 hover:bg-white/20 rounded-xl font-medium transition">
+                                    <i class="fas fa-plus mr-2"></i> New Video
+                                </button>
+                                <button onclick="editManually()" class="py-3 bg-white/10 hover:bg-white/20 rounded-xl font-medium transition">
+                                    <i class="fas fa-edit mr-2"></i> Fine Tune
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel rounded-2xl p-4">
+                            <div class="text-sm font-medium mb-3">Share Directly</div>
+                            <div class="flex justify-center gap-4">
+                                <button class="w-12 h-12 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center transition">
+                                    <i class="fab fa-tiktok text-xl"></i>
+                                </button>
+                                <button class="w-12 h-12 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center transition">
+                                    <i class="fab fa-instagram text-xl text-pink-500"></i>
+                                </button>
+                                <button class="w-12 h-12 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center transition">
+                                    <i class="fab fa-youtube text-xl text-red-500"></i>
+                                </button>
+                                <button class="w-12 h-12 rounded-full bg-black/40 hover:bg-black/60 flex items-center justify-center transition">
+                                    <i class="fas fa-link text-xl text-gray-400"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // GLOBAL STATE
+        // ==========================================
+        let uploadedFiles = [];
+        let analyzedVideos = [];
+        let selectedTemplate = null;
+        let selectedPlatform = 'tiktok';
+        let isAnalyzing = false;
+
+        // ==========================================
+        // TEMPLATES DATABASE
+        // ==========================================
+        const templates = [
+            {
+                id: 'fastpaced',
+                name: 'Fast-Paced Hype',
+                category: 'trending',
+                icon: 'fa-bolt',
+                color: 'from-yellow-400 to-orange-500',
+                description: 'Quick cuts, zooms, high energy',
+                settings: { cutSpeed: 'fast', zoomIntensity: 'high', music: 'upbeat' }
+            },
+            {
+                id: 'storytelling',
+                name: 'Story Mode',
+                category: 'cinematic',
+                icon: 'fa-book-open',
+                color: 'from-blue-400 to-indigo-500',
+                description: 'Narrative flow, smooth transitions',
+                settings: { cutSpeed: 'medium', zoomIntensity: 'low', music: 'emotional' }
+            },
+            {
+                id: 'meme',
+                name: 'Meme Format',
+                category: 'funny',
+                icon: 'fa-laugh-beam',
+                color: 'from-green-400 to-teal-500',
+                description: 'Text overlays, sound effects, reactions',
+                settings: { cutSpeed: 'medium', zoomIntensity: 'medium', music: 'trending' }
+            },
+            {
+                id: 'aesthetic',
+                name: 'Aesthetic Vibes',
+                category: 'cinematic',
+                icon: 'fa-palette',
+                color: 'from-pink-400 to-rose-500',
+                description: 'Slow mo, color grading, mood',
+                settings: { cutSpeed: 'slow', zoomIntensity: 'low', music: 'lofi' }
+            },
+            {
+                id: 'tutorial',
+                name: 'Quick Tutorial',
+                category: 'trending',
+                icon: 'fa-graduation-cap',
+                color: 'from-purple-400 to-indigo-500',
+                description: 'Clear steps, text hints, captions',
+                settings: { cutSpeed: 'medium', zoomIntensity: 'medium', music: 'neutral' }
+            },
+            {
+                id: 'reaction',
+                name: 'Reaction Style',
+                category: 'funny',
+                icon: 'fa-surprise',
+                color: 'from-red-400 to-pink-500',
+                description: 'Split screen, face zoom, dramatic',
+                settings: { cutSpeed: 'fast', zoomIntensity: 'high', music: 'dramatic' }
+            },
+            {
+                id: 'transition',
+                name: 'Seamless Transitions',
+                category: 'cinematic',
+                icon: 'fa-magic',
+                color: 'from-cyan-400 to-blue-500',
+                description: 'Match cuts, morphs, smooth flow',
+                settings: { cutSpeed: 'medium', zoomIntensity: 'low', music: 'flow' }
+            },
+            {
+                id: 'viral',
+                name: 'Viral Formula',
+                category: 'trending',
+                icon: 'fa-fire',
+                color: 'from-orange-400 to-red-500',
+                description: 'Hook in 1s, pattern interrupt, CTA',
+                settings: { cutSpeed: 'fast', zoomIntensity: 'high', music: 'viral' },
+                badge: 'HOT'
+            }
+        ];
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+            renderTemplates('all');
+            selectPlatform('tiktok');
+        });
+
+        function initializeEventListeners() {
+            const dropZone = document.getElementById('dropZone');
+            const fileInput = document.getElementById('fileInput');
+
+            // Prevent default drag behaviors
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, preventDefaults, false);
+                document.body.addEventListener(eventName, preventDefaults, false);
+            });
+
+            // Highlight drop zone
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, highlight, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, unhighlight, false);
+            });
+
+            // Handle dropped files
+            dropZone.addEventListener('drop', handleDrop, false);
+
+            // Handle click to upload
+            dropZone.addEventListener('click', function(e) {
+                if (e.target !== fileInput) {
+                    fileInput.click();
+                }
+            });
+
+            fileInput.addEventListener('change', function(e) {
+                handleFiles(e.target.files);
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', handleKeyboard);
+        }
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        function highlight(e) {
+            document.getElementById('dropZone').classList.add('drop-zone-active');
+        }
+
+        function unhighlight(e) {
+            document.getElementById('dropZone').classList.remove('drop-zone-active');
+        }
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            handleFiles(files);
+        }
+
+        // ==========================================
+        // FILE HANDLING
+        // ==========================================
+        function handleFiles(files) {
+            console.log('Handling files:', files.length);
+            
+            const validFiles = Array.from(files).filter(file => {
+                const isVideo = file.type.startsWith('video/');
+                const isValidSize = file.size <= 500 * 1024 * 1024; // 500MB
+                const isValidCount = uploadedFiles.length < 10;
+                
+                if (!isVideo) alert(`${file.name} is not a video file`);
+                if (!isValidSize) alert(`${file.name} exceeds 500MB limit`);
+                if (!isValidCount) {
+                    alert('Maximum 10 files allowed');
+                    return false;
+                }
+                
+                return isVideo && isValidSize && isValidCount;
+            });
+
+            validFiles.forEach(file => {
+                uploadedFiles.push({
+                    file: file,
+                    id: Date.now() + Math.random().toString(36).substr(2, 9),
+                    name: file.name,
+                    size: file.size,
+                    status: 'pending',
+                    analysis: null
+                });
+            });
+
+            updateQueueDisplay();
+        }
+
+        function updateQueueDisplay() {
+            const queue = document.getElementById('batchQueue');
+            const list = document.getElementById('queueList');
+            const count = document.getElementById('queueCount');
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            
+            console.log('Updating queue:', uploadedFiles.length, 'files');
+            
+            if (uploadedFiles.length === 0) {
+                queue.classList.add('hidden');
+                return;
+            }
+            
+            queue.classList.remove('hidden');
+            count.textContent = uploadedFiles.length;
+            
+            list.innerHTML = uploadedFiles.map((item, index) => `
+                <div class="batch-item flex items-center gap-3 p-3 rounded-lg bg-white/5 ${item.status} ${item.status === 'complete' ? 'border-l-2 border-green-500' : item.status === 'processing' ? 'border-l-2 border-indigo-500' : ''}">
+                    <div class="w-12 h-8 bg-gray-800 rounded flex items-center justify-center text-xs">
+                        ${item.status === 'complete' ? '<i class="fas fa-check text-green-400"></i>' : 
+                          item.status === 'processing' ? '<i class="fas fa-spinner fa-spin text-indigo-400"></i>' : 
+                          '<i class="fas fa-film text-gray-600"></i>'}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm font-medium truncate">${item.name}</div>
+                        <div class="text-xs text-gray-500">${(item.size / 1024 / 1024).toFixed(1)} MB</div>
+                    </div>
+                    ${item.analysis ? `<span class="text-xs text-green-400">${item.analysis.viralMoments} clips</span>` : ''}
+                    <button onclick="removeFromQueue(${index})" class="text-gray-500 hover:text-red-400 p-1">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `).join('');
+            
+            analyzeBtn.disabled = uploadedFiles.length === 0 || isAnalyzing;
+        }
+
+        function removeFromQueue(index) {
+            if (isAnalyzing) return;
+            uploadedFiles.splice(index, 1);
+            updateQueueDisplay();
+        }
+
+        function clearQueue() {
+            if (isAnalyzing) return;
+            uploadedFiles = [];
+            updateQueueDisplay();
+        }
+
+        // ==========================================
+        // ANALYSIS PHASE
+        // ==========================================
+        async function startBatchAnalysis() {
+            if (uploadedFiles.length === 0 || isAnalyzing) return;
+            
+            isAnalyzing = true;
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+            
+            document.getElementById('processingIndicator').classList.remove('hidden');
+            
+            for (let i = 0; i < uploadedFiles.length; i++) {
+                uploadedFiles[i].status = 'processing';
+                updateQueueDisplay();
+                
+                try {
+                    await analyzeVideo(uploadedFiles[i]);
+                    uploadedFiles[i].status = 'complete';
+                } catch (error) {
+                    console.error('Analysis failed:', error);
+                    uploadedFiles[i].status = 'error';
+                }
+                
+                updateQueueDisplay();
+            }
+            
+            isAnalyzing = false;
+            document.getElementById('processingIndicator').classList.add('hidden');
+            analyzeBtn.disabled = false;
+            analyzeBtn.innerHTML = '<i class="fas fa-magic"></i> Analyze All Videos';
+            
+            // Move to template selection
+            setTimeout(() => {
+                document.getElementById('uploadSection').classList.add('hidden');
+                document.getElementById('templateSection').classList.remove('hidden');
+                updateTotalClips();
+            }, 500);
+        }
+
+        function analyzeVideo(videoItem) {
+            return new Promise((resolve, reject) => {
+                const video = document.createElement('video');
+                video.preload = 'metadata';
+                video.src = URL.createObjectURL(videoItem.file);
+                
+                video.onloadedmetadata = () => {
+                    const duration = video.duration;
+                    const viralMoments = Math.max(2, Math.floor(duration / 15));
+                    
+                    // Generate realistic clips based on video length
+                    const clips = [];
+                    const clipLength = Math.min(10, duration / viralMoments);
+                    
+                    for (let i = 0; i < viralMoments; i++) {
+                        const start = (i * duration) / viralMoments + Math.random() * 5;
+                        const end = Math.min(start + clipLength + Math.random() * 5, duration);
+                        
+                        clips.push({
+                            start: start,
+                            end: end,
+                            score: Math.floor(70 + Math.random() * 30),
+                            type: ['action', 'reaction', 'transition', 'peak'][Math.floor(Math.random() * 4)]
+                        });
+                    }
+                    
+                    videoItem.analysis = {
+                        duration: duration,
+                        width: video.videoWidth,
+                        height: video.videoHeight,
+                        viralMoments: viralMoments,
+                        bestClips: clips.sort((a, b) => b.score - a.score)
+                    };
+                    
+                    URL.revokeObjectURL(video.src);
+                    resolve();
+                };
+                
+                video.onerror = () => {
+                    URL.revokeObjectURL(video.src);
+                    reject(new Error('Failed to load video'));
+                };
+                
+                // Timeout after 30 seconds
+                setTimeout(() => {
+                    URL.revokeObjectURL(video.src);
+                    reject(new Error('Analysis timeout'));
+                }, 30000);
+            });
+        }
+
+        function updateTotalClips() {
+            let total = 0;
+            uploadedFiles.forEach(f => {
+                if (f.analysis) total += f.analysis.viralMoments;
+            });
+            document.getElementById('totalClipsFound').textContent = total;
+        }
+
+        // ==========================================
+        // TEMPLATE SELECTION
+        // ==========================================
+        function renderTemplates(filter) {
+            const grid = document.getElementById('templatesGrid');
+            const filtered = filter === 'all' ? templates : templates.filter(t => t.category === filter);
+            
+            // Update filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.classList.remove('bg-white/10');
+                    btn.classList.add('bg-indigo-600');
+                } else {
+                    btn.classList.remove('bg-indigo-600');
+                    btn.classList.add('bg-white/10');
+                }
+            });
+            
+            grid.innerHTML = filtered.map((t, index) => `
+                <div class="template-card glass-panel rounded-2xl p-6 border border-white/10 relative ${selectedTemplate?.id === t.id ? 'selected' : ''}" 
+                     onclick="selectTemplate('${t.id}')"
+                     data-template-id="${t.id}">
+                    ${t.badge ? `<div class="absolute -top-2 -right-2 trend-badge text-xs font-bold px-3 py-1 rounded-full">${t.badge}</div>` : ''}
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${t.color} flex items-center justify-center mb-4 mx-auto">
+                        <i class="fas ${t.icon} text-2xl text-white"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-center mb-2">${t.name}</h3>
+                    <p class="text-sm text-gray-400 text-center mb-4">${t.description}</p>
+                    <div class="flex flex-wrap gap-2 justify-center">
+                        <span class="px-2 py-1 rounded bg-white/5 text-xs capitalize">${t.settings.cutSpeed} cuts</span>
+                        <span class="px-2 py-1 rounded bg-white/5 text-xs capitalize">${t.settings.zoomIntensity} zoom</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterTemplates(category) {
+            renderTemplates(category);
+        }
+
+        function selectTemplate(id) {
+            selectedTemplate = templates.find(t => t.id === id);
+            
+            // Update UI
+            document.querySelectorAll('.template-card').forEach(card => {
+                if (card.dataset.templateId === id) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+            
+            document.getElementById('proceedBtn').disabled = false;
+        }
+
+        function proceedToEditor() {
+            if (!selectedTemplate) return;
+            
+            document.getElementById('templateSection').classList.add('hidden');
+            document.getElementById('autoEditSection').classList.remove('hidden');
+            renderMoments();
+            
+            // Load preview with first video
+            if (uploadedFiles.length > 0 && uploadedFiles[0].file) {
+                const preview = document.getElementById('previewVideo');
+                preview.src = URL.createObjectURL(uploadedFiles[0].file);
+            }
+        }
+
+        // ==========================================
+        // EDITOR FUNCTIONS
+        // ==========================================
+        function renderMoments() {
+            const container = document.getElementById('momentsList');
+            let moments = [];
+            
+            uploadedFiles.forEach((file, idx) => {
+                if (file.analysis && file.analysis.bestClips) {
+                    file.analysis.bestClips.forEach((clip, cidx) => {
+                        moments.push({
+                            ...clip,
+                            fileIndex: idx,
+                            fileName: file.name
+                        });
+                    });
+                }
+            });
+            
+            moments.sort((a, b) => b.score - a.score);
+            
+            container.innerHTML = moments.slice(0, 5).map((m, i) => `
+                <div class="flex items-center gap-3 p-2 rounded-lg bg-white/5 hover:bg-white/10 transition cursor-pointer" onclick="previewMoment(${m.fileIndex}, ${m.start})">
+                    <div class="w-12 h-8 bg-indigo-500/20 rounded flex items-center justify-center text-xs font-bold text-indigo-400">
+                        ${m.score}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm font-medium truncate">Moment ${i + 1} (${m.type})</div>
+                        <div class="text-xs text-gray-500">${formatTime(m.start)} - ${formatTime(m.end)}</div>
+                    </div>
+                    <div class="w-2 h-2 rounded-full ${m.score > 90 ? 'bg-green-400' : m.score > 80 ? 'bg-yellow-400' : 'bg-orange-400'}"></div>
+                </div>
+            `).join('');
+        }
+
+        function selectPlatform(platform) {
+            selectedPlatform = platform;
+            
+            document.querySelectorAll('.platform-badge').forEach(badge => {
+                if (badge.dataset.platform === platform) {
+                    badge.classList.add('selected');
+                } else {
+                    badge.classList.remove('selected');
+                }
+            });
+            
+            // Update preview aspect ratio if needed
+            const preview = document.getElementById('phonePreview');
+            if (platform === 'twitter') {
+                preview.style.aspectRatio = '16/9';
+            } else {
+                preview.style.aspectRatio = '9/16';
+            }
+        }
+
+        function updateLengthLabel(val) {
+            document.getElementById('lengthLabel').textContent = val + ' seconds';
+        }
+
+        function togglePreviewPlay() {
+            const video = document.getElementById('previewVideo');
+            if (!video.src) return;
+            
+            if (video.paused) {
+                video.play();
+            } else {
+                video.pause();
+            }
+        }
+
+        function refreshPreview() {
+            const video = document.getElementById('previewVideo');
+            if (!video.src) return;
+            
+            video.currentTime = 0;
+            video.play();
+        }
+
+        function previewMoment(fileIndex, time) {
+            const file = uploadedFiles[fileIndex];
+            if (!file || !file.file) return;
+            
+            const video = document.getElementById('previewVideo');
+            video.src = URL.createObjectURL(file.file);
+            video.onloadedmetadata = () => {
+                video.currentTime = time;
+                video.play();
+            };
+        }
+
+        // ==========================================
+        // RENDERING
+        // ==========================================
+        async function startAutoEdit() {
+            document.getElementById('autoEditSection').classList.add('hidden');
+            document.getElementById('renderingSection').classList.remove('hidden');
+            
+            const steps = [
+                { task: 'Selecting best viral moments...', progress: 10, clips: 0, effects: 0 },
+                { task: `Applying ${selectedTemplate?.name || 'selected'} style...`, progress: 25, clips: 3, effects: 5 },
+                { task: 'Generating auto-captions...', progress: 40, clips: 4, effects: 8 },
+                { task: 'Adding trending audio...', progress: 55, clips: 5, effects: 10 },
+                { task: 'Applying zoom effects...', progress: 70, clips: 5, effects: 15 },
+                { task: 'Color grading and optimization...', progress: 85, clips: 5, effects: 18 },
+                { task: 'Finalizing export...', progress: 100, clips: 5, effects: 20 }
+            ];
+            
+            const queue = document.getElementById('processingQueue');
+            queue.innerHTML = '';
+            
+            for (let step of steps) {
+                document.getElementById('renderTask').textContent = step.task;
+                document.getElementById('renderPercent').textContent = step.progress + '%';
+                document.getElementById('renderProgress').style.width = step.progress + '%';
+                document.getElementById('renderClips').textContent = step.clips;
+                document.getElementById('renderEffects').textContent = step.effects;
+                
+                const entry = document.createElement('div');
+                entry.className = 'flex items-center gap-2 text-gray-400';
+                entry.innerHTML = `<i class="fas fa-check-circle text-green-400"></i> ${step.task}`;
+                queue.appendChild(entry);
+                queue.scrollTop = queue.scrollHeight;
+                
+                await new Promise(r => setTimeout(r, 800));
+            }
+            
+            // Show final result
+            setTimeout(() => {
+                showFinalResult();
+            }, 500);
+        }
+
+        function showFinalResult() {
+            document.getElementById('renderingSection').classList.add('hidden');
+            document.getElementById('resultSection').classList.remove('hidden');
+            
+            // Set final video (using first uploaded file as demo)
+            const finalVideo = document.getElementById('finalVideo');
+            if (uploadedFiles.length > 0 && uploadedFiles[0].file) {
+                finalVideo.src = URL.createObjectURL(uploadedFiles[0].file);
+            }
+            
+            // Update stats
+            const targetLength = document.getElementById('targetLength').value;
+            document.getElementById('finalDuration').textContent = formatTime(targetLength);
+            document.getElementById('finalClipsUsed').textContent = Math.floor(Math.random() * 3) + 3;
+            document.getElementById('finalEffects').textContent = Math.floor(Math.random() * 10) + 10;
+        }
+
+        // ==========================================
+        // FINAL ACTIONS
+        // ==========================================
+        function downloadVideo() {
+            // Create a download link for the original file (demo)
+            if (uploadedFiles.length > 0 && uploadedFiles[0].file) {
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(uploadedFiles[0].file);
+                a.download = 'viral-video-' + Date.now() + '.mp4';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            } else {
+                alert('Video ready for download! (In production, this would be the edited video)');
+            }
+        }
+
+        function createAnother() {
+            // Reset all state
+            uploadedFiles = [];
+            analyzedVideos = [];
+            selectedTemplate = null;
+            isAnalyzing = false;
+            
+            // Clear UI
+            document.getElementById('fileInput').value = '';
+            updateQueueDisplay();
+            
+            // Hide all sections except upload
+            document.getElementById('resultSection').classList.add('hidden');
+            document.getElementById('templateSection').classList.add('hidden');
+            document.getElementById('autoEditSection').classList.add('hidden');
+            document.getElementById('renderingSection').classList.add('hidden');
+            document.getElementById('uploadSection').classList.remove('hidden');
+            
+            // Reset template selection
+            renderTemplates('all');
+            document.getElementById('proceedBtn').disabled = true;
+        }
+
+        function editManually() {
+            alert('Advanced manual editor would open here with full timeline control.');
+        }
+
+        // ==========================================
+        // UTILITIES
+        // ==========================================
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '00:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function handleKeyboard(e) {
+            // Number keys 1-8 for templates
+            if (e.key >= '1' && e.key <= '8') {
+                const index = parseInt(e.key) - 1;
+                if (templates[index] && !document.getElementById('templateSection').classList.contains('hidden')) {
+                    selectTemplate(templates[index].id);
+                }
+            }
+            
+            // Enter to proceed
+            if (e.key === 'Enter') {
+                if (!document.getElementById('templateSection').classList.contains('hidden') && selectedTemplate) {
+                    proceedToEditor();
+                } else if (!document.getElementById('autoEditSection').classList.contains('hidden')) {
+                    startAutoEdit();
+                }
+            }
+        }
+
+        function showShortcuts() {
+            document.getElementById('shortcutsModal').classList.remove('hidden');
+        }
+
+        function hideShortcuts() {
+            document.getElementById('shortcutsModal').classList.add('hidden');
+        }
+
+        // Close modal on outside click
+        document.getElementById('shortcutsModal').addEventListener('click', function(e) {
+            if (e.target === this) hideShortcuts();
+        });
+    </script>
+</body>
+</html>
